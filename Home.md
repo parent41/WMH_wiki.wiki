@@ -124,3 +124,12 @@ xfmconcat -clobber ./Preprocessed/$(basename $ID)_t1_itN3.NLM.NORM.ADNI0_Generic
 echo "Subjects,T1s,Masks,XFMs,T2s" > ./Preprocessed/$(basename $ID)_Preprocessed.csv
 echo "$(basename $ID),./Preprocessed/$(basename $ID)_t1_itN3.NLM.NORM.mnc,./Preprocessed/$(basename $ID)_t1_itN3.mask.mnc,./Preprocessed/$(basename $ID)_t1_to_ADNI.xfm,./Preprocessed/$(basename $ID)_t2.linregT1.RSL.NLM.N3.NORM.mnc" >> ./Preprocessed/$(basename $ID)_Preprocessed.csv
 ```
+
+## WMH segmentation
+You can download the pipeline code from the [dropbox](https://www.dropbox.com/sh/zbbqjjo1ilzuun2/AABWN17N2fyzi8p3aSfiA0fEa?dl=0&preview=WMHSP.py).
+Then, simply run this line (adapt the path to the ADNI template brain mask if not on Niagara).
+```
+python ./WMHSP_mod.py -c RF -i ./Preprocessed/ID_Preprocessed.csv -d N -m /project/m/mchakrav/quarantine/resources/adni_model_3d_v2/model_t1w_mask.mnc -f 10 -o ./WMH_mask_native/ -t ./Preprocessed/ -e PT -n ./Preprocessed/ID_Preprocessed.csv -p ./Trained_Classifiers/
+```
+
+
