@@ -21,10 +21,10 @@ The preprocessing also requires
 * minc-stuffs 0.1.24
 * iterativeN3.sh (https://github.com/CoBrALab/iterativeN3)
 
-I would recommend working in a virtual environment.
-On Niagara, you can create a virtual environment and install/load all dependencies with the following code
+It is recommended to work in a virtual environment.
+On Niagara, a virtual environment can be created and all dependencies installed/loaded with the following code
 ```
-# Load modules
+# Load modules (in that order, important)
 module load python/2.7.15
 module load cobralab/2019b
 
@@ -45,7 +45,7 @@ cd pyezminc
 # Download and install iterativeN3.sh
 git clone https://github.com/CoBrALab/iterativeN3
 ```
-To use the ADNI template with the iterativeN3.sh script (which you need to do for the rest to work), you need to open the iterativeN3.sh, comment lines 17 to 21 (KEEP LINE 22), and uncomment lines 11-15, like this:
+To use the ADNI template with the iterativeN3.sh script (which is needed), the iterativeN3.sh needs to be slightly modified. More specifically, comment lines 17 to 21 (KEEP LINE 22), and uncomment lines 11-15, as follows:
 ```
 #!/bin/bash
 
@@ -72,17 +72,19 @@ DEEPGMPRIOR=""
 ```
 
 ## Inputs
-For the code to work (hopefully) without too many hurdles, you need the following directory structure:
+Create the following directory structure:
 ```
 mkdir Preprocessed
 mkdir T1
 mkdir T2
+mkdir FLAIR
 mkdir Trained_Classifiers
 mkdir WMH_mask_native
 ```
-You then need to populate the folders with the following files:
+Populate the folders with the following files:
 * T1: raw T1w scans in minc format with with the pattern ID_t1.mnc
 * T2: raw T2w scans in minc format with with the pattern ID_t2.mnc
+* FLAIR: raw FLAIR scans in minc format with with the pattern ID_FLAIR.mnc
 * Trained Classifiers: previously-trained classifiers from this [dropbox](https://www.dropbox.com/sh/zbbqjjo1ilzuun2/AABWN17N2fyzi8p3aSfiA0fEa?dl=0&preview=Trained_Classifiers.zip)
 
 ## Preprocessing
