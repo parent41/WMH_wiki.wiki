@@ -38,7 +38,7 @@ pip install --upgrade numpy==1.10.4
 pip install --upgrade scikit-learn==0.17
 
 # Download and install pyezminc
-git clone https://github.com/BIC-MNI/pyezminc/blob/master/setup.py
+git clone https://github.com/BIC-MNI/pyezminc/
 cd pyezminc
  ~/.virtualenvs/WMH_env/WMH_env/bin/python setup.py install
 
