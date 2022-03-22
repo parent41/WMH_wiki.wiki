@@ -88,9 +88,11 @@ Populate the folders with the following files:
 * Trained Classifiers: previously-trained classifiers from this [dropbox](https://www.dropbox.com/sh/zbbqjjo1ilzuun2/AABWN17N2fyzi8p3aSfiA0fEa?dl=0&preview=Trained_Classifiers.zip)
 
 ## Preprocessing
-I have used this custom preprocessing script, which does 1) bias-field correction with the iterative N3 script (includes brain mask extraction with BeAST), 2) denoising, 3) intensity normalization between 0-100, 4) rigid registration of T2w to T1w with ANTs, 5) linear+non-linear registration of T1w to ADNI template with ANTs, 6) generates csv used as input for the WMH segmentation pipeline.
+This custom preprocessing script does 1) bias-field correction of the T1w with the iterative N3 script (includes brain mask extraction with BeAST), 2) denoising, 3) intensity normalization between 0-100, 4) rigid registration of other modalities to optimal modality (see below) with ANTs, 5) linear+non-linear registration of optimal modality to ADNI template with ANTs, 6) generates csv used as input for the WMH segmentation pipeline.
 
-You can also save this code as a script, then call the script from bash with the ID as an argument (e.g., ./WMH_preprocessing.sh ID)
+The optimal modality is the one with the best contrast for WMHs (FLAIR > T2w > T1w)
+
+It is recommended to save this code as a script, then call the script from bash with the ID as an argument (e.g., ./WMH_preprocessing.sh ID)
 ```
 ID=$1
 
