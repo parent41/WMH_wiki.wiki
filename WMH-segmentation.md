@@ -4,7 +4,8 @@ White Matter hyperintensities (WMHs) are abnormalities in the brain's white matt
 This wiki explains how to use an automated WMH segmentation pipeline developed by Dr. Mahsa Dadar (see [Dadar et al., 2017a](https://doi.org/10.1109/tmi.2017.2693978); [Dadar et al., 2017b](https://doi.org/10.1016/j.neuroimage.2017.06.009); and many others)
 
 One strength of this pipeline is that it can use any combination of T1w, T2w, and FLAIR inputs (i.e., even if FLAIR is the optimal modality for WMH segmentation, you can still use the pipeline to segment WMHs with only T1w and/or T2w, although with reduced sensitivity).
-In this wiki, I used T1w and T2w as inputs and not FLAIR, but the code can be easily adapted to include FLAIR.
+
+However, this wiki is made for using T1w and T2w as inputs and not FLAIR, but the code can be easily adapted to include FLAIR.
 
 Of note, the code works with the ADNI template as opposed to the ICBM template. If you have non-AD subjects, the code would have to be adapted to work with the ICBM template.
 
