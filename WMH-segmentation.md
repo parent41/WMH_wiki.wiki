@@ -84,6 +84,7 @@ mkdir T2
 mkdir FLAIR
 mkdir Trained_Classifiers
 mkdir WMH_mask_native
+mkdir results_csv
 ```
 Populate the folders with the following files:
 * T1: raw T1w scans in minc format with with the pattern ID_t1.mnc
@@ -205,6 +206,16 @@ done > joblist_WMH
 qbatch -w 2:00:00 -N WMH_seg joblist_WMH
 ```
 ## Quality control
+QC images for the registration to the ADNI template can me generated with the following code. It is recommended to QC the registration, as important errors will results in errors in the final WMH segmentation.
+```
+for file in ./FLAIR/*;
+do
+echo minc_qc.pl --clobber --big --mask ./Trained_Classifiers/Av_FLAIR.mnc --image-range 5 100 --mask-range 5 100 ./Preprocessed/$(basename $file _FLAIR.mnc)_FLAIR.NLM.N3.NORM.ADNI.RSL.mnc ./Preprocessed/$(basename $file _FLAIR.mnc).RSL.ADNI.QC.jpg
+done > joblist_ADNIreg_QC
+
+qbatch joblist_ADNIreg_QC
+```
+Images of the T2w and WMH masks are available in the WMH_mask_native folder for the QC.
 
 
 ## PV/deep/SWM parcellation
@@ -303,3 +314,39 @@ The final and important masks in the WMH_mask_native folder are the following
 * ID_WMH_{PV,deep,WMH}.mnc and ID_NAWM_{PV,deep,WMH}.mnc: parcellated WMH and NAWM masks
 
 Furthermore, the parcellation of WMHs can be visualized with the ./WMH_mask_native/ID_WMH_PV_deep_SWM.jpg figure
+
+## Extract volumes and intensity values inside masks
+From the masks, it is then possible to calculate the total volume of every region, as well as signal measures inside the masks (mean, median, variance, max, min), which can be useful.
+First, extract these measures from the masks and save as txt (this is not done with qbatch, no might take a while if there is a lot of subjects)
+```
+masks=("NAWM" "NAWM_deep" "NAWM_PV" "NAWM_SWM" "WMH" "WMH_deep" "WMH_PV" "WMH_SWM")
+
+for file in ./Preprocessed/*_FLAIR.linregT1.RSL.NLM.N3.NORM.mnc;
+do
+    for i in ${!masks[@]};
+    do
+    volume_stats -mask ./WMH_mask_native/$(basename $file _FLAIR.linregT1.RSL.NLM.N3.NORM.mnc)_${masks[i]}.mnc -all $file > ./WMH_mask_FLAIR/$(basename $file _FLAIR.linregT1.RSL.NLM.N3.NORM.mnc)_mask_${masks[i]}_FLAIR_stats.txt
+    done
+done
+```
+Secondly, save results in a csv that includes all participants
+```
+masks=("WMH" "NAWM" "NAWM_deep" "NAWM_PV" "NAWM_SWM" "WMH" "WMH_deep" "WMH_PV" "WMH_SWM")
+
+for i in ${!masks[@]};
+    do 
+        echo "ID,${masks[i]} volume,${masks[i]} FLAIR_min,${masks[i]} FLAIR_max,${masks[i]} FLAIR_mean,${masks[i]} FLAIR_stddev,${masks[i]} FLAIR_median" > ./results_csv/FLAIR_${masks[i]}.csv
+    for file in ./WMH_mask_FLAIR/*_mask_${masks[i]}_FLAIR_stats.txt;
+    do
+        ID=$(basename $file _mask_${masks[i]}_FLAIR_stats.txt)
+        volume=$(sed '5q;d' $file | tr " " "\n" | tail -n 1)
+        min=$(sed '6q;d' $file | tr " " "\n" | tail -n 1)
+        max=$(sed '7q;d' $file | tr " " "\n" | tail -n 1)
+        mean=$(sed '10q;d' $file | tr " " "\n" | tail -n 1)
+        stddev=$(sed '12q;d' $file | tr " " "\n" | tail -n 1)
+        median=$(sed '13q;d' $file | tr " " "\n" | tail -n 1)
+        echo "$ID,$volume,$min,$max,$mean,$stddev,$median" >> ./results_csv/FLAIR_${masks[i]}.csv
+    done
+done
+```
+This can also be done for the preprocessed T1w and T2w if signal measures inside those images are of interest. Since these volumes are in the same space as the FLAIR volumes, there is no need to transform the masks. For signal measures on other scans, linear registration has to be done first.
