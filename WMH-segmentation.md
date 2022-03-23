@@ -321,11 +321,11 @@ First, extract these measures from the masks and save as txt (this is not done w
 ```
 masks=("NAWM" "NAWM_deep" "NAWM_PV" "NAWM_SWM" "WMH" "WMH_deep" "WMH_PV" "WMH_SWM")
 
-for file in ./Preprocessed/*_FLAIR.linregT1.RSL.NLM.N3.NORM.mnc;
+for file in ./Preprocessed/*_FLAIR.NLM.N3.NORM.mnc;
 do
     for i in ${!masks[@]};
     do
-    volume_stats -mask ./WMH_mask_native/$(basename $file _FLAIR.linregT1.RSL.NLM.N3.NORM.mnc)_${masks[i]}.mnc -all $file > ./WMH_mask_FLAIR/$(basename $file _FLAIR.linregT1.RSL.NLM.N3.NORM.mnc)_mask_${masks[i]}_FLAIR_stats.txt
+    volume_stats -mask ./WMH_mask_native/$(basename $file _FLAIR.NLM.N3.NORM.mnc)_${masks[i]}.mnc -all $file > ./WMH_mask_FLAIR/$(basename $file _FLAIR.NLM.N3.NORM.mnc)_mask_${masks[i]}_FLAIR_stats.txt
     done
 done
 ```
