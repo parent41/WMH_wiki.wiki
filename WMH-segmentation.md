@@ -211,7 +211,7 @@ qbatch -w 2:00:00 -N WMH_seg joblist_WMH
 WMHs are typically parcellated in periventricular (PV) and deep regions, but a recent paper by [Dadar et al., 2019](https://dx.doi.org/10.1016/j.neurobiolaging.2018.12.004) added the distinction between superficial white matter (SWM) and deep WMHs. 
 The following code can be used to parcellate WMHs and normal-appearing white matter (NAWM) into PV/deep/SWM regions. The deep and SWM regions can be combined if this added distinction is not desired.
 
-To do this parcellation, a 
+To do this parcellation, a mask of the ventricules of the ADNI template is required, and is available on the CIC at this location: /data/chamal/projects/paroli/ressources/ADNI_template_ventricules.mnc. Copy-paste this file to your main folder.
 
 Save this code as WMH_segment_PV_SWM_deep.sh in your main folder.
 ```
@@ -236,7 +236,7 @@ mincmath -clobber -sub ./WMH_mask_native/$(basename $ID)_WM.mnc ./WMH_mask_nativ
 
 ######### Periventricular WMHs
 # Transform ventricule mask from ADNI to t1w space
-mincresample -clobber -nearest -invert_transform -like ./Preprocessed/$(basename $ID)_t1_itN3.NLM.NORM.mnc -transform ./Preprocessed/$(basename $ID)_t1_to_ADNI.xfm ./ADNI_template/ADNI_template_ventricules.mnc ./WMH_mask_native/$(basename $ID)_ventricules.mnc
+mincresample -clobber -nearest -invert_transform -like ./Preprocessed/$(basename $ID)_t1_itN3.NLM.NORM.mnc -transform ./Preprocessed/$(basename $ID)_t1_to_ADNI.xfm ./ADNI_template_ventricules.mnc ./WMH_mask_native/$(basename $ID)_ventricules.mnc
 # Dilate ventricule mask by 8mm
 mincmorph -clobber -3D26 -successive DDDDDDDD ./WMH_mask_native/$(basename $ID)_ventricules.mnc ./WMH_mask_native/$(basename $ID)_ventricules_dilated8mm.mnc
 # Periventricular WMHs mask
