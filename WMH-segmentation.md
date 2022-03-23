@@ -203,7 +203,7 @@ do
 echo python ./WMHSP.py -c RF -i $file -d N -m /project/m/mchakrav/quarantine/resources/adni_model_3d_v2/model_t1w_mask.mnc -f 10 -o ./WMH_mask_native/ -t ./Preprocessed/ -e PT -n $file -p ./Trained_Classifiers/
 done > joblist_WMH
 
-qbatch -w 2:00:00 -N WMH_seg joblist_WMH
+qbatch -w 2:00:00 -c 20 -N WMH_seg joblist_WMH
 ```
 To remove the RF_ prefix from files generated (remove echo to actually do it):
 ```
