@@ -337,7 +337,7 @@ for file in ./Preprocessed/*_FLAIR.NLM.N3.NORM.mnc;
 do
     for i in ${!masks[@]};
     do
-    volume_stats -mask ./WMH_mask_native/$(basename $file _FLAIR.NLM.N3.NORM.mnc)_${masks[i]}.mnc -all $file > ./WMH_mask_FLAIR/$(basename $file _FLAIR.NLM.N3.NORM.mnc)_mask_${masks[i]}_FLAIR_stats.txt
+    volume_stats -mask ./WMH_mask_native/$(basename $file _FLAIR.NLM.N3.NORM.mnc)_${masks[i]}.mnc -all $file > ./WMH_mask_native/$(basename $file _FLAIR.NLM.N3.NORM.mnc)_mask_${masks[i]}_FLAIR_stats.txt
     done
 done
 ```
@@ -348,7 +348,7 @@ masks=("WMH" "NAWM" "NAWM_deep" "NAWM_PV" "NAWM_SWM" "WMH" "WMH_deep" "WMH_PV" "
 for i in ${!masks[@]};
     do 
         echo "ID,${masks[i]} volume,${masks[i]} FLAIR_min,${masks[i]} FLAIR_max,${masks[i]} FLAIR_mean,${masks[i]} FLAIR_stddev,${masks[i]} FLAIR_median" > ./results_csv/FLAIR_${masks[i]}.csv
-    for file in ./WMH_mask_FLAIR/*_mask_${masks[i]}_FLAIR_stats.txt;
+    for file in ./WMH_mask_native/*_mask_${masks[i]}_FLAIR_stats.txt;
     do
         ID=$(basename $file _mask_${masks[i]}_FLAIR_stats.txt)
         volume=$(sed '5q;d' $file | tr " " "\n" | tail -n 1)
