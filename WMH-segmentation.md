@@ -204,5 +204,90 @@ done > joblist_WMH
 
 qbatch -w 2:00:00 -N WMH_seg joblist_WMH
 ```
+## Quality control
 
 
+## PV/deep/SWM parcellation
+WMHs are typically parcellated in periventricular (PV) and deep regions, but a recent paper by [Dadar et al., 2019](https://dx.doi.org/10.1016/j.neurobiolaging.2018.12.004) added the distinction between superficial white matter (SWM) and deep WMHs. 
+The following code can be used to parcellate WMHs and normal-appearing white matter (NAWM) into PV/deep/SWM regions. The deep and SWM regions can be combined if this added distinction is not desired.
+
+To do this parcellation, a 
+
+Save this code as WMH_segment_PV_SWM_deep.sh in your main folder.
+```
+# Parcelatte WMHs in periventricular (PV), superficial white matter (SWM) and deep
+
+ID=$1
+
+# Create WM, GM, CSF masks from classify file
+mincmath -clobber -eq -constant 1 ./Preprocessed/$(basename $ID)_t1_itN3.classify.mnc ./WMH_mask_native/$(basename $ID)_CSF.mnc
+mincmath -clobber -eq -constant 2 ./Preprocessed/$(basename $ID)_t1_itN3.classify.mnc ./WMH_mask_native/$(basename $ID)_GM.mnc
+mincmath -clobber -eq -constant 3 ./Preprocessed/$(basename $ID)_t1_itN3.classify.mnc ./WMH_mask_native/$(basename $ID)_WM.mnc
+
+# TBV mask by adding GM and WM masks
+mincmath -clobber -add ./WMH_mask_native/$(basename $ID)_GM.mnc ./WMH_mask_native/$(basename $ID)_WM.mnc ./WMH_mask_native/$(basename $ID)_GM_WM.mnc
+
+# Dilate WMH mask by 2mm (to exclude unhealthy tissue from NAWM mask)
+mincmorph -clobber -3D26 -successive DD ./WMH_mask_native/$(basename $ID)_WMH.mnc ./WMH_mask_native/$(basename $ID)_WMH_dilated2mm.mnc
+
+# Create normal-appearing WM (NAWM) masks
+mincmath -clobber -and ./WMH_mask_native/$(basename $ID)_WM.mnc ./WMH_mask_native/$(basename $ID)_WMH_dilated2mm.mnc ./WMH_mask_native/$(basename $ID)_WM_WMH_overlap.mnc
+mincmath -clobber -sub ./WMH_mask_native/$(basename $ID)_WM.mnc ./WMH_mask_native/$(basename $ID)_WM_WMH_overlap.mnc ./WMH_mask_native/$(basename $ID)_NAWM.mnc
+
+######### Periventricular WMHs
+# Transform ventricule mask from ADNI to t1w space
+mincresample -clobber -nearest -invert_transform -like ./Preprocessed/$(basename $ID)_t1_itN3.NLM.NORM.mnc -transform ./Preprocessed/$(basename $ID)_t1_to_ADNI.xfm ./ADNI_template/ADNI_template_ventricules.mnc ./WMH_mask_native/$(basename $ID)_ventricules.mnc
+# Dilate ventricule mask by 8mm
+mincmorph -clobber -3D26 -successive DDDDDDDD ./WMH_mask_native/$(basename $ID)_ventricules.mnc ./WMH_mask_native/$(basename $ID)_ventricules_dilated8mm.mnc
+# Periventricular WMHs mask
+mincmath -clobber -and ./WMH_mask_native/$(basename $ID)_WMH.mnc ./WMH_mask_native/$(basename $ID)_ventricules_dilated8mm.mnc ./WMH_mask_native/$(basename $ID)_WMH_PV.mnc
+# Periventricular NAWM mask
+mincmath -clobber -and ./WMH_mask_native/$(basename $ID)_NAWM.mnc ./WMH_mask_native/$(basename $ID)_ventricules_dilated8mm.mnc ./WMH_mask_native/$(basename $ID)_NAWM_PV.mnc
+
+
+######## SWM WMHs
+# Dilate GM mask by 1mm for SWM WMHs
+mincmorph -clobber -3D26 -successive D ./WMH_mask_native/$(basename $ID)_GM.mnc ./WMH_mask_native/$(basename $ID)_GM_dilated1mm.mnc
+# Overlap between WM and dilated GM mask
+mincmath -clobber -and ./WMH_mask_native/$(basename $ID)_WM.mnc ./WMH_mask_native/$(basename $ID)_GM_dilated1mm.mnc ./WMH_mask_native/$(basename $ID)_WM_GM_dilated1mm_overlap.mnc
+# Overlap between dilated GM and dilated ventricules
+mincmath -clobber -and ./WMH_mask_native/$(basename $ID)_GM_dilated1mm.mnc ./WMH_mask_native/$(basename $ID)_ventricules_dilated8mm.mnc ./WMH_mask_native/$(basename $ID)_dilated_WM_dilated_ventricules_overlap.mnc
+# Remove PV from dilated GM
+mincmath -clobber -sub ./WMH_mask_native/$(basename $ID)_GM_dilated1mm.mnc ./WMH_mask_native/$(basename $ID)_dilated_WM_dilated_ventricules_overlap.mnc ./WMH_mask_native/$(basename $ID)_GM_dilated1mm_noPV.mnc
+# SWM WMHs mask
+mincmath -clobber -and ./WMH_mask_native/$(basename $ID)_WMH.mnc ./WMH_mask_native/$(basename $ID)_GM_dilated1mm_noPV.mnc ./WMH_mask_native/$(basename $ID)_WMH_SWM.mnc
+# SWM NAWM mask
+mincmath -clobber -and ./WMH_mask_native/$(basename $ID)_NAWM.mnc ./WMH_mask_native/$(basename $ID)_GM_dilated1mm_noPV.mnc ./WMH_mask_native/$(basename $ID)_NAWM_SWM.mnc
+
+
+########## Deep WMHs
+# Overlap between WM and dilated ventricule mask
+mincmath -clobber -and ./WMH_mask_native/$(basename $ID)_WM.mnc ./WMH_mask_native/$(basename $ID)_ventricules_dilated8mm.mnc ./WMH_mask_native/$(basename $ID)_WM_ventricules_dilated8mm_overlap.mnc
+# WM without periventricular WM
+mincmath -clobber -sub ./WMH_mask_native/$(basename $ID)_WM.mnc ./WMH_mask_native/$(basename $ID)_WM_ventricules_dilated8mm_overlap.mnc ./WMH_mask_native/$(basename $ID)_WM_noPV.mnc
+# Overlap between WM without dilated ventricules AND GM dilated without dilated ventricules
+mincmath -clobber -and ./WMH_mask_native/$(basename $ID)_WM_noPV.mnc ./WMH_mask_native/$(basename $ID)_GM_dilated1mm_noPV.mnc ./WMH_mask_native/$(basename $ID)_WM_noPV_GM_dilated1mm_noPV_overlap.mnc
+# WM without periventricular WM and SWM
+mincmath -clobber -sub ./WMH_mask_native/$(basename $ID)_WM_noPV.mnc ./WMH_mask_native/$(basename $ID)_WM_noPV_GM_dilated1mm_noPV_overlap.mnc ./WMH_mask_native/$(basename $ID)_WM_deep.mnc
+# Deep WMHs mask
+mincmath -clobber -and ./WMH_mask_native/$(basename $ID)_WMH.mnc ./WMH_mask_native/$(basename $ID)_WM_deep.mnc ./WMH_mask_native/$(basename $ID)_WMH_deep.mnc
+# Deep NAWM mask
+mincmath -clobber -and ./WMH_mask_native/$(basename $ID)_NAWM.mnc ./WMH_mask_native/$(basename $ID)_WM_deep.mnc ./WMH_mask_native/$(basename $ID)_NAWM_deep.mnc
+
+
+# WMH mask where 1=PV, 2=Deep, 3=SWM
+mincmath -clobber -add ./WMH_mask_native/$(basename $ID)_WMH.mnc ./WMH_mask_native/$(basename $ID)_WMH_SWM.mnc ./WMH_mask_native/$(basename $ID)_WMH_SWM.mnc ./WMH_mask_native/$(basename $ID)_WMH_plus_SWM.mnc
+mincmath -clobber -add ./WMH_mask_native/$(basename $ID)_WMH_plus_SWM.mnc ./WMH_mask_native/$(basename $ID)_WMH_deep.mnc ./WMH_mask_native/$(basename $ID)_WMH_PV_deep_SWM.mnc
+
+# QC figure with mask divided by region
+minc_qc.pl -mask ./WMH_mask_native/$(basename $ID)_WMH_PV_deep_SWM.mnc ./Preprocessed/$(basename $ID)_t1_itN3.NLM.NORM.mnc ./WMH_mask_native/$(basename $ID)_WMH_PV_deep_SWM.jpg --big --clobber  --image-range 0 250 --spectral-mask --mask-range 0 3
+```
+Then, to parcellate the WMHs and NAWM for each subject:
+```
+for file in ./T1/*;
+do
+echo ./WMH_segment_PV_SWM_deep.sh $(basename $file _t1.mnc)
+done > joblist_segment_PV_SWM_deep
+
+qbatch -w 1:00:00 -N WMH_segment joblist_segment_PV_SWM_deep
+```
