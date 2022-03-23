@@ -279,8 +279,13 @@ mincmath -clobber -and ./WMH_mask_native/$(basename $ID)_NAWM.mnc ./WMH_mask_nat
 mincmath -clobber -add ./WMH_mask_native/$(basename $ID)_WMH.mnc ./WMH_mask_native/$(basename $ID)_WMH_SWM.mnc ./WMH_mask_native/$(basename $ID)_WMH_SWM.mnc ./WMH_mask_native/$(basename $ID)_WMH_plus_SWM.mnc
 mincmath -clobber -add ./WMH_mask_native/$(basename $ID)_WMH_plus_SWM.mnc ./WMH_mask_native/$(basename $ID)_WMH_deep.mnc ./WMH_mask_native/$(basename $ID)_WMH_PV_deep_SWM.mnc
 
+# NAWM mask where 1=PV, 2=Deep, 3=SWM
+mincmath -clobber -add ./WMH_mask_native/$(basename $ID)_NAWM.mnc ./WMH_mask_native/$(basename $ID)_NAWM_SWM.mnc ./WMH_mask_native/$(basename $ID)_NAWM_SWM.mnc ./WMH_mask_native/$(basename $ID)_NAWM_plus_SWM.mnc
+mincmath -clobber -add ./WMH_mask_native/$(basename $ID)_NAWM_plus_SWM.mnc ./WMH_mask_native/$(basename $ID)_NAWM_deep.mnc ./WMH_mask_native/$(basename $ID)_NAWM_PV_deep_SWM.mnc
+
 # QC figure with mask divided by region
 minc_qc.pl -mask ./WMH_mask_native/$(basename $ID)_WMH_PV_deep_SWM.mnc ./Preprocessed/$(basename $ID)_t1_itN3.NLM.NORM.mnc ./WMH_mask_native/$(basename $ID)_WMH_PV_deep_SWM.jpg --big --clobber  --image-range 0 250 --spectral-mask --mask-range 0 3
+minc_qc.pl -mask ./WMH_mask_native/$(basename $ID)_NAWM_PV_deep_SWM.mnc ./Preprocessed/$(basename $ID)_t1_itN3.NLM.NORM.mnc ./WMH_mask_native/$(basename $ID)_NAWM_PV_deep_SWM.jpg --big --clobber  --image-range 0 250 --spectral-mask --mask-range 0 3
 ```
 Then, to parcellate the WMHs and NAWM for each subject:
 ```
@@ -291,3 +296,10 @@ done > joblist_segment_PV_SWM_deep
 
 qbatch -w 1:00:00 -N WMH_segment joblist_segment_PV_SWM_deep
 ```
+The final and important masks in the WMH_mask_native folder are the following
+* ID_GM_WM.mnc: for TBV calculation (GM and WM, but no CSF)
+* ID_NAWM.mnc: global NAWM mask, excluding WMHs and 2mm around WMHs
+* ID_WMH.mnc: global WMH mask
+* ID_WMH_{PV,deep,WMH}.mnc and ID_NAWM_{PV,deep,WMH}.mnc: parcellated WMH and NAWM masks
+
+Furthermore, the parcellation of WMHs can be visualized with the ./WMH_mask_native/ID_WMH_PV_deep_SWM.jpg figure
