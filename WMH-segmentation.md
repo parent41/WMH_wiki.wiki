@@ -205,6 +205,15 @@ done > joblist_WMH
 
 qbatch -w 2:00:00 -N WMH_seg joblist_WMH
 ```
+To remove the RF_ prefix from files generated (remove echo to actually do it):
+```
+cd WMH_mask_native
+for x in *; do
+    echo mv $x `echo $x | cut -c 4-`
+done
+cd ..
+```
+
 ## Quality control
 QC images for the registration to the ADNI template can me generated with the following code. It is recommended to QC the registration, as important errors will results in errors in the final WMH segmentation.
 ```
