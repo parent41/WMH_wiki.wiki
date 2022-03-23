@@ -239,10 +239,13 @@ Save this code as WMH_segment_PV_SWM_deep.sh in your main folder.
 
 ID=$1
 
+# Resample classify image from T1w to FLAIR
+mincresample -clobber -nearest -like ./Preprocessed/$(basename $ID)_FLAIR.NLM.N3.NORM.mnc -invert_transform -transform ./Preprocessed/$(basename $ID)_T1.linregFLAIR.0_GenericAffine.xfm ./Preprocessed/$(basename $ID)_t1_itN3.classify.mnc ./Preprocessed/$(basename $ID)_t1_itN3.classify.linregFLAIR.RSL.mnc
+
 # Create WM, GM, CSF masks from classify file
-mincmath -clobber -eq -constant 1 ./Preprocessed/$(basename $ID)_t1_itN3.classify.mnc ./WMH_mask_native/$(basename $ID)_CSF.mnc
-mincmath -clobber -eq -constant 2 ./Preprocessed/$(basename $ID)_t1_itN3.classify.mnc ./WMH_mask_native/$(basename $ID)_GM.mnc
-mincmath -clobber -eq -constant 3 ./Preprocessed/$(basename $ID)_t1_itN3.classify.mnc ./WMH_mask_native/$(basename $ID)_WM.mnc
+mincmath -clobber -eq -constant 1 ./Preprocessed/$(basename $ID)_t1_itN3.classify.linregFLAIR.RSL.mnc ./WMH_mask_native/$(basename $ID)_CSF.mnc
+mincmath -clobber -eq -constant 2 ./Preprocessed/$(basename $ID)_t1_itN3.classify.linregFLAIR.RSL.mnc ./WMH_mask_native/$(basename $ID)_GM.mnc
+mincmath -clobber -eq -constant 3 ./Preprocessed/$(basename $ID)_t1_itN3.classify.linregFLAIR.RSL.mnc ./WMH_mask_native/$(basename $ID)_WM.mnc
 
 # TBV mask by adding GM and WM masks
 mincmath -clobber -add ./WMH_mask_native/$(basename $ID)_GM.mnc ./WMH_mask_native/$(basename $ID)_WM.mnc ./WMH_mask_native/$(basename $ID)_GM_WM.mnc
@@ -256,7 +259,7 @@ mincmath -clobber -sub ./WMH_mask_native/$(basename $ID)_WM.mnc ./WMH_mask_nativ
 
 ######### Periventricular WMHs
 # Transform ventricule mask from ADNI to t1w space
-mincresample -clobber -nearest -invert_transform -like ./Preprocessed/$(basename $ID)_t1_itN3.NLM.NORM.mnc -transform ./Preprocessed/$(basename $ID)_t1_to_ADNI.xfm ./ADNI_template_ventricules.mnc ./WMH_mask_native/$(basename $ID)_ventricules.mnc
+mincresample -clobber -nearest -invert_transform -like ./Preprocessed/$(basename $ID)_FLAIR.NLM.N3.NORM.mnc -transform ./Preprocessed/$(basename $ID)_FLAIR_to_ADNI.xfm ./ADNI_template_ventricules.mnc ./WMH_mask_native/$(basename $ID)_ventricules.mnc
 # Dilate ventricule mask by 8mm
 mincmorph -clobber -3D26 -successive DDDDDDDD ./WMH_mask_native/$(basename $ID)_ventricules.mnc ./WMH_mask_native/$(basename $ID)_ventricules_dilated8mm.mnc
 # Periventricular WMHs mask
@@ -304,8 +307,8 @@ mincmath -clobber -add ./WMH_mask_native/$(basename $ID)_NAWM.mnc ./WMH_mask_nat
 mincmath -clobber -add ./WMH_mask_native/$(basename $ID)_NAWM_plus_SWM.mnc ./WMH_mask_native/$(basename $ID)_NAWM_deep.mnc ./WMH_mask_native/$(basename $ID)_NAWM_PV_deep_SWM.mnc
 
 # QC figure with mask divided by region
-minc_qc.pl -mask ./WMH_mask_native/$(basename $ID)_WMH_PV_deep_SWM.mnc ./Preprocessed/$(basename $ID)_t1_itN3.NLM.NORM.mnc ./WMH_mask_native/$(basename $ID)_WMH_PV_deep_SWM.jpg --big --clobber  --image-range 0 250 --spectral-mask --mask-range 0 3
-minc_qc.pl -mask ./WMH_mask_native/$(basename $ID)_NAWM_PV_deep_SWM.mnc ./Preprocessed/$(basename $ID)_t1_itN3.NLM.NORM.mnc ./WMH_mask_native/$(basename $ID)_NAWM_PV_deep_SWM.jpg --big --clobber  --image-range 0 250 --spectral-mask --mask-range 0 3
+minc_qc.pl -mask ./WMH_mask_native/$(basename $ID)_WMH_PV_deep_SWM.mnc ./Preprocessed/$(basename $ID)_t1_itN3.NLM.NORM.linregFLAIR.mnc ./WMH_mask_native/$(basename $ID)_WMH_PV_deep_SWM.jpg --big --clobber  --image-range 0 250 --spectral-mask --mask-range 0 3
+minc_qc.pl -mask ./WMH_mask_native/$(basename $ID)_NAWM_PV_deep_SWM.mnc ./Preprocessed/$(basename $ID)_t1_itN3.NLM.NORM.linregFLAIR.mnc ./WMH_mask_native/$(basename $ID)_NAWM_PV_deep_SWM.jpg --big --clobber  --image-range 0 250 --spectral-mask --mask-range 0 3
 ```
 Then, to parcellate the WMHs and NAWM for each subject:
 ```
