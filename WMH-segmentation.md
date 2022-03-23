@@ -194,12 +194,15 @@ done > joblist_preprocessing
 
 qbatch -w 12:00:00 -c 20 -N WMH_pre joblist_preprocessing
 ```
-
-
 ## WMH segmentation
-Then, simply run this line (adapt the path to the ADNI template brain mask if not on Niagara).
+For the WMH segmentation on all subjects, simply run this code (adapt the path to the ADNI template brain mask if not on Niagara).
 ```
-python ./WMHSP_mod.py -c RF -i ./Preprocessed/ID_Preprocessed.csv -d N -m /project/m/mchakrav/quarantine/resources/adni_model_3d_v2/model_t1w_mask.mnc -f 10 -o ./WMH_mask_native/ -t ./Preprocessed/ -e PT -n ./Preprocessed/ID_Preprocessed.csv -p ./Trained_Classifiers/
+for file in ./Preprocessed/*_Preprocessed.csv;
+do
+echo python ./WMHSP.py -c RF -i $file -d N -m /project/m/mchakrav/quarantine/resources/adni_model_3d_v2/model_t1w_mask.mnc -f 10 -o ./WMH_mask_native/ -t ./Preprocessed/ -e PT -n $file -p ./Trained_Classifiers/
+done > joblist_WMH
+
+qbatch -w 2:00:00 -N WMH_seg joblist_WMH
 ```
 
 
