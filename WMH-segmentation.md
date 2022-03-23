@@ -23,11 +23,10 @@ The preprocessing also requires
 * iterativeN3.sh (https://github.com/CoBrALab/iterativeN3)
 
 It is recommended to work in a virtual environment.
-On Niagara, a virtual environment can be created and all dependencies installed/loaded with the following code
+On Niagara, a virtual environment can be created and all dependencies installed/loaded with the following code (specify /path/to/your/WMH/segmentation/directory)
 ```
-# Load modules (in that order, important)
+# Load python modules
 module load python/2.7.15
-module load cobralab/2019b
 
 # Create and activate virtual environment
 cd ~/.virtualenvs
@@ -35,16 +34,20 @@ virtualenv --system-site-packages ~/.virtualenvs/WMH_env
 source ~/.virtualenvs/WMH_env/bin/activate
 
 # Install the right versions of python packages
-pip install --upgrade numpy==1.10.4
+pip install --upgrade numpy
 pip install --upgrade scikit-learn==0.17
 
 # Download and install pyezminc
 git clone https://github.com/BIC-MNI/pyezminc/
 cd pyezminc
  ~/.virtualenvs/WMH_env/WMH_env/bin/python setup.py install
+cd /path/to/your/WMH/segmentation/directory
 
 # Download and install iterativeN3.sh
 git clone https://github.com/CoBrALab/iterativeN3
+
+# Load cobralab module
+module load cobralab
 ```
 To use the ADNI template with the iterativeN3.sh script (which is needed), the iterativeN3.sh needs to be slightly modified. More specifically, comment lines 17 to 21 (KEEP LINE 22), and uncomment lines 11-15, as follows:
 ```
