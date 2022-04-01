@@ -100,7 +100,8 @@ This custom preprocessing script does:
 3. bias-field correction for the other modalities with nu_correct
 4. intensity normalization of every scan between 0-100
 5. rigid registration of other modalities to optimal modality (see below) with ANTs
-6. linear+non-linear registration of optimal modality to ADNI template with ANTs, 6) generates csv used as input for the WMH segmentation pipeline.
+6. linear+non-linear registration of optimal modality to ADNI template with ANTs
+7) generates csv used as input for the WMH segmentation pipeline.
 
 The optimal modality is the one with the best contrast for WMHs (FLAIR > T2w > T1w)
 
