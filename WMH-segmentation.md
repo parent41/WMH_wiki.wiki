@@ -101,7 +101,7 @@ This custom preprocessing script does:
 4. intensity normalization of every scan between 0-100
 5. rigid registration of other modalities to optimal modality (see below) with ANTs
 6. linear+non-linear registration of optimal modality to ADNI template with ANTs
-7) generates csv used as input for the WMH segmentation pipeline.
+7. generates csv used as input for the WMH segmentation pipeline.
 
 The optimal modality is the one with the best contrast for WMHs (FLAIR > T2w > T1w)
 
@@ -330,7 +330,7 @@ Furthermore, the parcellation of WMHs can be visualized with the ./WMH_mask_nati
 
 ## Extract volumes and intensity values inside masks
 From the masks, it is then possible to calculate the total volume of every region, as well as signal measures inside the masks (mean, median, variance, max, min), which can be useful.
-First, extract these measures from the masks and save as txt (this is not done with qbatch, no might take a while if there is a lot of subjects)
+First, extract these measures from the masks and save as txt (this is not done with qbatch, so might take a while if there is a lot of subjects)
 ```
 masks=("NAWM" "NAWM_deep" "NAWM_PV" "NAWM_SWM" "WMH" "WMH_deep" "WMH_PV" "WMH_SWM")
 
